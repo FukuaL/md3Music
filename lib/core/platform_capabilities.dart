@@ -26,6 +26,13 @@ bool get isAndroidPlatform {
 
 /// 当前是否桌面端（Windows / macOS / Linux）。用于"桌面端额外能力"的
 /// 正向判断（例如 Windows 才有原生消息框兜底）。
+/// iOS（自签版）。
+bool get isIOSPlatform {
+  if (kIsWeb) return false;
+  if (Platform.isIOS) return true;
+  return defaultTargetPlatform == TargetPlatform.iOS;
+}
+
 bool get isDesktopPlatform {
   if (kIsWeb) return false;
   if (Platform.isWindows || Platform.isMacOS || Platform.isLinux) return true;
@@ -121,7 +128,7 @@ bool get supportsLoudnessNormalization => isAndroidPlatform;
 /// 会抛 MissingPluginException，整块 UI 被全局 ErrorWidget（"此处内容加载出错"）
 /// 替换 —— 曲谱详情页（酷狗 H5 谱面渲染）已踩坑。桌面端调用方必须降级
 /// （如用 url_launcher 打开系统浏览器），TV 构建同样视为不支持。
-bool get supportsInAppWebView => isAndroidPlatform && !kTvBuild;
+bool get supportsInAppWebView => (isAndroidPlatform && !kTvBuild) || isIOSPlatform;
 
 /// 小米 CarWith（车机互联）：连接判据（CarWith 虚拟屏 + `ucar_night_mode`）
 /// 全部来自小米/MIUI 原生接口，只有 Android 存在该通道。

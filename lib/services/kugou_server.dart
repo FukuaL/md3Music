@@ -220,6 +220,10 @@ class KugouApiServer {
   }
 
   static DynamicLibrary _loadLib() {
+    if (Platform.isIOS) {
+      // iOS: Rust 静态库已链入主可执行文件，符号在进程全局符号表中。
+      return DynamicLibrary.process();
+    }
     _lib ??= DynamicLibrary.open(_libraryName());
     return _lib!;
   }
