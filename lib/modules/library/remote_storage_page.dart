@@ -236,15 +236,14 @@ class _ConfigTile extends StatelessWidget {
           // triggerStyle 必须是 text：M3EButton 默认 tonal 会给触发器加一层
           // 带色容器，而原 PopupMenuButton 只有裸图标、没有容器——不显式指定
           // 会让行尾多出一个色块（外观回归）。
-          M3EPopupMenuButton<String>(
+          PopupMenuButton<String>(
             icon: const Icon(Icons.more_vert),
-            triggerStyle: M3EButtonStyle.text,
-            onSelected: (v) => _onSelected(context, v),
+                        onSelected: (v) => _onSelected(context, v),
             itemBuilder: (_) => const [
-              M3EPopupMenuItem(value: 'scan', child: Text('扫描音乐')),
-              M3EPopupMenuItem(value: 'test', child: Text('测试连接')),
-              M3EPopupMenuItem(value: 'edit', child: Text('编辑')),
-              M3EPopupMenuItem(value: 'delete', child: Text('删除')),
+              PopupMenuItem(value: 'scan', child: Text('扫描音乐')),
+              PopupMenuItem(value: 'test', child: Text('测试连接')),
+              PopupMenuItem(value: 'edit', child: Text('编辑')),
+              PopupMenuItem(value: 'delete', child: Text('删除')),
             ],
           ),
         ],

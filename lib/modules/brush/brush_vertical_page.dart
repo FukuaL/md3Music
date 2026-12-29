@@ -381,23 +381,22 @@ class _BrushVerticalPageState extends State<BrushVerticalPage> {
                       // （不交给主题，否则深色背景上会看不见）。
                       // triggerStyle 取 text：原 PopupMenuButton 是裸图标、
                       // 无容器背景；默认 tonal 会在画布上多出一块色斑。
-                      M3EPopupMenuButton<String>(
+                      PopupMenuButton<String>(
                         icon: const Icon(Icons.more_vert, color: Colors.white),
-                        triggerStyle: M3EButtonStyle.text,
-                        tooltip: '更多',
+                                                tooltip: '更多',
                         onSelected: (v) {
                           if (v == 'cast') _openCast();
                           if (v == 'pip') _enterPip();
                         },
                         itemBuilder: (context) => const [
-                          M3EPopupMenuItem(
+                          PopupMenuItem(
                             value: 'cast',
                             child: _MenuRow(
                               icon: Icons.cast,
                               label: '投屏',
                             ),
                           ),
-                          M3EPopupMenuItem(
+                          PopupMenuItem(
                             value: 'pip',
                             child: _MenuRow(
                               icon: Icons.picture_in_picture_alt,

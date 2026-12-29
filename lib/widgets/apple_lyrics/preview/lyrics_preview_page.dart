@@ -139,15 +139,14 @@ class _LyricsPreviewPageState extends State<LyricsPreviewPage>
           // PopupMenuButton 一致，额外获得弹簧入场与 M3E 菜单行观感。
           // triggerStyle 取 text：原 PopupMenuButton 未传 icon 时是裸 more_vert
           // 图标触发器、无容器背景；默认 tonal 会平白加一层色块。
-          M3EPopupMenuButton<String>(
-            triggerStyle: M3EButtonStyle.text,
-            onSelected: (value) {
+          PopupMenuButton<String>(
+                        onSelected: (value) {
               _textController.text = value == 'krc' ? _krcSample : _lrcSample;
               _parseAndRender();
             },
             itemBuilder: (_) => const [
-              M3EPopupMenuItem(value: 'krc', child: Text('加载 KRC 示例')),
-              M3EPopupMenuItem(value: 'lrc', child: Text('加载 LRC 示例')),
+              PopupMenuItem(value: 'krc', child: Text('加载 KRC 示例')),
+              PopupMenuItem(value: 'lrc', child: Text('加载 LRC 示例')),
             ],
           ),
         ],

@@ -107,7 +107,7 @@ dependency_overrides:
   # 与 m3e_core 自带的 vendored 同名符号撞名。已在 96 个双导入文件上对 material_ui
   # 导入加 hide RoundedPolygon, CornerRounding 隔离（保住 m3e_core 解析），
   # 此处仅防 pub 自动漂移到未知版本；m3e_core 移除这两个符号后可放开。
-  material_ui: 1.12.0
+  material_ui: 1.7.0
 
 dev_dependencies:
   flutter_test:
