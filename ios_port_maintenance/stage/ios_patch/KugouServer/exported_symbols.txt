@@ -1,0 +1,9 @@
+_start_server
+_stop_server
+_is_server_running
+_get_server_port
+_spectrum_init
+_spectrum_drop_state
+_spectrum_reset
+_spectrum_feed_pcm
+_spectrum_poll_frame
