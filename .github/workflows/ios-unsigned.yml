@@ -1,0 +1,100 @@
+name: Build iOS unsigned IPA
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ios-port
+          fetch-depth: 1
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.50.1'
+          cache: true
+
+      - name: Verify toolchain
+        run: |
+          flutter --version
+          rustc --version
+          cargo --version
+          xcodebuild -version
+
+      - name: Install Rust iOS targets
+        run: |
+          rustup target add aarch64-apple-ios
+          rustup target add aarch64-apple-ios-sim
+
+      - name: Get Flutter dependencies
+        run: flutter pub get
+
+      - name: Generate iOS project scaffold
+        run: flutter create --platforms=ios --org com.md3music --project-name md3music .
+
+      - name: Build Rust static library (device)
+        working-directory: kugou_api_server/rust
+        run: cargo build --release --target aarch64-apple-ios --lib
+
+      - name: Apply iOS patches
+        run: python3 ios_patch/scripts/prepare_ios.py
+
+      - name: Install CocoaPods
+        run: |
+          cd ios
+          pod install --repo-update
+          echo "=== KugouServer pod contents ==="
+          find Pods/KugouServer -maxdepth 2 -type f -o -type l 2>/dev/null | head -20
+          echo "=== static lib present? ==="
+          ls -la Pods/KugouServer/ 2>/dev/null || true
+
+      - name: Build iOS (unsigned) via xcodebuild directly
+        run: |
+          # 直接用 xcodebuild，显式关闭签名，绕开 Flutter CLI 的 Development Team 检查
+          cd ios
+          xcodebuild \
+            -workspace Runner.xcworkspace \
+            -scheme Runner \
+            -configuration Release \
+            -sdk iphoneos \
+            -arch arm64 \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            PROVISIONING_PROFILE_SPECIFIER="" \
+            -derivedDataPath build/ios \
+            build
+          cd ..
+          APP=$(find ios/build -name "Runner.app" -type d 2>/dev/null | head -1)
+          if [ -n "$APP" ] && [ -f "$APP/Runner" ]; then
+            echo "FOUND_APP=$APP"
+            ls -lh "$APP/Runner"
+            echo "$APP" > /tmp/found_app_path
+          else
+            echo "Runner.app or Runner binary MISSING - build really failed"
+            find ios -name "Runner.app" -type d 2>/dev/null || true
+            exit 1
+          fi
+
+      - name: Pack unsigned IPA
+        run: |
+          APP=$(cat /tmp/found_app_path)
+          mkdir -p Payload
+          cp -R "$APP" Payload/
+          zip -qr md3music-ios-unsigned.ipa Payload
+          ls -lh md3music-ios-unsigned.ipa
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: md3music-ios-unsigned
+          path: md3music-ios-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 30
